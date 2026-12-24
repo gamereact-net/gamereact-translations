@@ -1,0 +1,34 @@
+name: Prüfung
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefung:
+    name: Sprachdateien
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Geprüft wird immer mit dem Programm aus main, nicht mit einem aus dem Pull Request
+      - uses: actions/checkout@v6
+        with:
+          path: neu
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Prüfen
+        run: |
+          p=main/pruefen.mjs
+          [ -f "$p" ] || p=neu/pruefen.mjs   # nur beim allerersten Pull Request
+          node "$p" neu
